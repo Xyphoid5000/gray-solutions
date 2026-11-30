@@ -175,7 +175,7 @@ onUnmounted(() => {
         </p>
         <!-- The finished manuscript gets sealed once the last line is typed. -->
         <div class="fin-seal">
-          <WaxStamp :play="typingDone" :size="110" label="Sealed." />
+          <WaxStamp :play="typingDone" :size="110" />
         </div>
         <div class="fin-actions ui-late">
           <button class="btn btn-solid" @click="emit('contact')">

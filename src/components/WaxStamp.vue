@@ -17,10 +17,8 @@ const props = withDefaults(
     play?: boolean;
     /** Seal diameter in px. */
     size?: number;
-    /** Optional caption under the seal. */
-    label?: string;
   }>(),
-  { play: false, size: 120, label: '' },
+  { play: false, size: 120 },
 );
 
 const dropEl = ref<HTMLElement | null>(null);
@@ -89,7 +87,6 @@ onUnmounted(() => {
       <div ref="ringEl" class="wax-stamp-ring"></div>
       <img ref="sealEl" class="wax-stamp-seal" src="/img/gws-seal.png" alt="" />
     </div>
-    <p v-if="label" class="wax-stamp-label">{{ label }}</p>
   </div>
 </template>
 
@@ -129,12 +126,5 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 4px 6px rgba(60, 8, 2, 0.4));
-}
-.wax-stamp-label {
-  margin: 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 </style>

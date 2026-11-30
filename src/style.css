@@ -1684,6 +1684,30 @@ html[data-theme='dark'] .read-pile .pile-page .pile-tab-mark {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* The stamp as the GWS logo: the monogram in its copper box beside the
+   wordmark, inside the same double border so it still reads as a stamp.
+   The manuscript is paper in both themes, so the ink lockup is used. */
+.b-stamp-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+}
+.b-stamp-monogram {
+  display: block;
+  height: 30px;
+  width: auto;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  background: var(--ember);
+  border-radius: 6px;
+}
+.b-stamp-wordmark {
+  display: block;
+  height: 22px;
+  width: auto;
+  margin-top: 2px;
+}
 .b-msub {
   font-size: 0.85rem;
   color: rgba(60, 45, 30, 0.65);

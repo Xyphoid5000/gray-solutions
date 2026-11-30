@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { gsap } from 'gsap';
 import { returnToSection } from '../lib/ui';
 import { scrollSlowTo } from '../lib/scroll';
@@ -10,6 +10,11 @@ import { useSettingsStore } from '../stores/settings';
 import WaxSeal from './WaxSeal.vue';
 
 const settings = useSettingsStore();
+
+/** The logo stamp only applies when the site keeps its real name; a
+    playful rename in the desk-phone settings falls back to the text
+    stamp, same as the header brand. */
+const isDefaultName = computed(() => settings.siteName === 'Gray Web Solutions');
 
 const emit = defineEmits(['open-book', 'toggle-bonus']);
 const props = defineProps<{ bookDropKey?: number; bonusContent?: boolean }>();
@@ -629,7 +634,11 @@ onUnmounted(() => {
         <div class="ms-page ms-p2"></div>
         <div class="ms-page ms-p1">
           <div class="b-manuscript-frame">
-            <p class="b-stamp">{{ settings.siteName }}</p>
+            <p v-if="isDefaultName" class="b-stamp b-stamp-logo" aria-hidden="true">
+              <img class="b-stamp-monogram" src="/img/gws-monogram-ink.png" alt="" />
+              <img class="b-stamp-wordmark" src="/img/gws-wordmark-ink.png" alt="" />
+            </p>
+            <p v-else class="b-stamp">{{ settings.siteName }}</p>
             <p class="b-msub">Five chapters &middot; final draft</p>
             <WaxSeal />
           </div>
