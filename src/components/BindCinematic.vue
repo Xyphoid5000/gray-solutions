@@ -446,10 +446,16 @@ defineExpose({ start });
     <div ref="stack" class="bind-stack" aria-hidden="true"></div>
 
     <!-- The stamped MANUSCRIPT cover: drops in front of the stack,
-         stamp facing the viewer, then flies away on its own. -->
+         stamp facing the viewer, then flies away on its own. The
+         stamp is the manuscript's own logo lockup, like its front
+         page — not the MANUSCRIPT text. -->
     <div ref="msCover" class="bind-mscover" aria-hidden="true">
       <div class="bind-mscover-frame">
-        <p class="bind-mscover-stamp">Manuscript</p>
+        <p v-if="isDefaultName" class="bind-mscover-stamp bind-mscover-stamp-logo" aria-hidden="true">
+          <img class="bind-mscover-monogram" src="/img/gws-monogram-ink.png" alt="" />
+          <img class="bind-mscover-wordmark" src="/img/gws-wordmark-ink.png" alt="" />
+        </p>
+        <p v-else class="bind-mscover-stamp">Manuscript</p>
         <p class="bind-mscover-sub">Six pages &middot; first draft</p>
       </div>
     </div>
@@ -666,6 +672,27 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* The manuscript's own logo lockup as its stamp — monogram in the
+   copper box beside the wordmark, in the same double border. */
+.bind-mscover-stamp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.6em;
+}
+.bind-mscover-monogram {
+  height: 1.7rem;
+  width: auto;
+  background: var(--ember);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  display: block;
+}
+.bind-mscover-wordmark {
+  height: 1.05rem;
+  width: auto;
+  display: block;
+}
 .bind-mscover-sub {
   font-size: 0.85rem;
   color: rgba(60, 45, 30, 0.65);
@@ -859,7 +886,8 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #d08a4e;
+  /* Same cream as the cover wordmark, so cover and spine agree. */
+  color: #faf6ec;
   white-space: nowrap;
 }
 .b3d-pages {

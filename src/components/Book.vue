@@ -313,7 +313,8 @@ defineExpose({ rotateBy });
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: rgba(232, 205, 150, 0.9);
+  /* Same cream as the cover wordmark, so cover and spine agree. */
+  color: #faf6ec;
   text-transform: uppercase;
   white-space: nowrap;
   max-height: 90%;
