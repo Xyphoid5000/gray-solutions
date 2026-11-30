@@ -359,32 +359,32 @@ a {
 .brand-logo {
   display: inline-flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   line-height: 0;
 }
 .brand-logo-box {
-  width: 90px;
-  height: 46px;
-  border-radius: 16px;
+  width: 76px;
+  height: 39px;
+  border-radius: 14px;
   background: var(--ember);
   display: grid;
   place-items: center;
 }
 .brand-logo-mono {
-  height: 30px;
+  height: 26px;
   width: auto;
   display: block;
 }
 .brand-logo-word {
   display: block;
-  /* Wordmark top sits 14px below the lockup top: the box top is the
-     lockup top, the monogram sits 8px down inside the box, and GRAY
-     needs 6px more so its center lands on the monogram's center. */
-  margin-top: 14px;
+  /* Wordmark top sits 12px below the lockup top: the box top is the
+     lockup top, the monogram sits 6.5px down inside the box, and GRAY
+     needs 5.5px more so its center lands on the monogram's center. */
+  margin-top: 12px;
   line-height: 0;
 }
 .brand-logo-word img {
-  height: 26px;
+  height: 22px;
   width: auto;
   display: block;
 }
@@ -403,12 +403,12 @@ a {
 /* With the logo lockup, the pull cord hangs from the W. The wrap's left
    edge lands at the brand's left edge by static position, and the cord
    itself is 36px wide, so its center sits 18px right of the wrap's left.
-   The W's center is 47px from the brand's left (10px box padding + 53%
-   of the 70px monogram), so the wrap's left is 47 - 18 = 29px. The
+   The W's center is 40px from the brand's left (7.75px box centering +
+   53% of the 60.5px monogram), so the wrap's left is 40 - 18 = 22px. The
    renamed text brand keeps the cord's default static position, centered
    on the G. mark. */
 .brand--logo .brand-cord-wrap {
-  left: 29px;
+  left: 22px;
 }
 .nav-contact {
   font: inherit;
