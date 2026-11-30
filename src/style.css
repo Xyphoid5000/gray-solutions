@@ -224,7 +224,8 @@ a {
 }
 .ch-title {
   font-family: var(--serif);
-  font-weight: 500;
+  /* SemiBold — the wordmark's weight, so headlines sound like the brand. */
+  font-weight: 600;
   font-size: clamp(2.1rem, 5.2vw, 3.9rem);
   line-height: 1.08;
   letter-spacing: -0.01em;
@@ -349,6 +350,66 @@ a {
   top: 100%;
   transform: translateX(-50%);
   pointer-events: none;
+}
+/* New GWS logo lockup (default site name only): copper box around just
+   the GWS monogram, wordmark to the right, GRAY centered on the monogram.
+   The monogram and wordmark each carry a light + dark image; only one
+   shows per theme. Dark GWS is the header-navy "knockout" (it reads as
+   the blue header showing through the copper); light GWS is ink, the
+   same color as the ink wordmark. */
+.brand-logo {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 0;
+}
+.brand-logo-box {
+  width: 76px;
+  height: 39px;
+  border-radius: 14px;
+  background: var(--ember);
+  display: grid;
+  place-items: center;
+}
+.brand-logo-mono {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+.brand-logo-word {
+  display: block;
+  /* Wordmark top sits 12px below the lockup top: the box top is the
+     lockup top, the monogram sits 6.5px down inside the box, and GRAY
+     needs 5.5px more so its center lands on the monogram's center. */
+  margin-top: 12px;
+  line-height: 0;
+}
+.brand-logo-word img {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+.brand-logo-box img.brand-logo-mono-light,
+.brand-logo-word img.brand-logo-word-light {
+  display: none;
+}
+:root[data-theme='light'] .brand-logo-box img.brand-logo-mono-light,
+:root[data-theme='light'] .brand-logo-word img.brand-logo-word-light {
+  display: block;
+}
+:root[data-theme='light'] .brand-logo-box img.brand-logo-mono-dark,
+:root[data-theme='light'] .brand-logo-word img.brand-logo-word-dark {
+  display: none;
+}
+/* With the logo lockup, the pull cord hangs from the W. The wrap's left
+   edge lands at the brand's left edge by static position, and the cord
+   itself is 36px wide, so its center sits 18px right of the wrap's left.
+   The W's center is 40px from the brand's left (7.75px box centering +
+   53% of the 60.5px monogram), so the wrap's left is 40 - 18 = 22px. The
+   renamed text brand keeps the cord's default static position, centered
+   on the G. mark. */
+.brand--logo .brand-cord-wrap {
+  left: 22px;
 }
 .nav-contact {
   font: inherit;
@@ -512,7 +573,7 @@ html[data-theme='dark'] .laptop-photo {
 }
 .project-name {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -620,6 +681,13 @@ html[data-theme='dark'] .laptop-photo {
 }
 .project-modal-sheet .ch-kicker {
   color: #b06a2a;
+}
+/* The wax stamp pressed when the project sheet opens — centered at
+   the top of the paper, above the showcase. */
+.project-modal-stamp {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.25rem;
 }
 .project-modal-sheet .ch-kicker::before {
   background: #b06a2a;
@@ -744,7 +812,7 @@ html[data-theme='dark'] .laptop-photo {
 .premise-point h3 {
   font-family: var(--serif);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.7rem;
 }
 .premise-point h3 em {
@@ -805,7 +873,7 @@ html[data-theme='dark'] .laptop-photo {
 .craft-card h3 {
   font-family: var(--serif);
   font-size: 1.6rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.8rem;
 }
 .craft-card p {
@@ -878,7 +946,7 @@ html[data-theme='dark'] .laptop-photo {
 .proof-panel h3 {
   font-family: var(--serif);
   font-size: clamp(1.9rem, 3.6vw, 3rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.1;
   margin: 1rem 0 1.1rem;
   text-wrap: balance;
@@ -956,7 +1024,7 @@ html[data-theme='dark'] .laptop-photo {
 .arc-act h3 {
   font-family: var(--serif);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.6rem;
 }
 .arc-act p {
@@ -974,7 +1042,7 @@ html[data-theme='dark'] .laptop-photo {
 }
 .fin h3 {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.7rem, 3.6vw, 2.5rem);
   letter-spacing: -0.01em;
   margin: 0 0 1rem;
@@ -1047,6 +1115,13 @@ html[data-theme='dark'] .laptop-photo {
 .finale .fin-actions {
   margin-top: 1.2rem;
 }
+/* The seal of approval at the end of the book: centered under the last
+   line, stamped once the typing finishes. */
+.finale .fin-seal {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
 .finale .typed-text {
   white-space: pre-wrap;
 }
@@ -1104,7 +1179,7 @@ html[data-theme='dark'] .laptop-photo {
 .about-monogram {
   font-family: var(--serif);
   font-size: 2.8rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ember);
   letter-spacing: 0.02em;
 }
@@ -1281,6 +1356,29 @@ html[data-theme='dark'] .pile-num {
 }
 html[data-theme='dark'] .pile-stamp {
   color: rgba(120, 70, 40, 0.9);
+}
+/* The cover card's stamp is the GWS logo lockup (like the manuscript
+   front page), not the site name in text — same double border, same
+   tilt, just the mark. The card is paper in both themes, so the ink
+   lockup works everywhere. */
+.pile-stamp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.28em 0.45em;
+}
+.pile-stamp-monogram {
+  height: 0.95rem;
+  width: auto;
+  background: var(--ember);
+  border-radius: 3px;
+  padding: 0.12em 0.28em;
+  display: block;
+}
+.pile-stamp-wordmark {
+  height: 0.62rem;
+  width: auto;
+  display: block;
 }
 /* Bound mode: the cover card is the finished book, not the manuscript. */
 .read-pile .pile-page.is-bound,
@@ -1617,6 +1715,30 @@ html[data-theme='dark'] .read-pile .pile-page .pile-tab-mark {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* The stamp as the GWS logo: the monogram in its copper box beside the
+   wordmark, inside the same double border so it still reads as a stamp.
+   The manuscript is paper in both themes, so the ink lockup is used. */
+.b-stamp-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+}
+.b-stamp-monogram {
+  display: block;
+  height: 30px;
+  width: auto;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  background: var(--ember);
+  border-radius: 6px;
+}
+.b-stamp-wordmark {
+  display: block;
+  height: 22px;
+  width: auto;
+  margin-top: 2px;
+}
 .b-msub {
   font-size: 0.85rem;
   color: rgba(60, 45, 30, 0.65);
@@ -1631,11 +1753,10 @@ html[data-theme='dark'] .read-pile .pile-page .pile-tab-mark {
   animation: seal-press 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
   pointer-events: none;
 }
-.wax-seal svg {
+.wax-seal img {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
   filter: drop-shadow(0 3px 4px rgba(60, 8, 2, 0.35));
 }
 @keyframes seal-press {
@@ -3740,6 +3861,11 @@ html[data-theme='dark'] .page-tab {
 }
 .contact-modal .contact-success-check {
   color: #2e7d32;
+}
+/* The wax stamp on the sent-message modal — the seal is the success
+   mark, pressed when the modal opens. */
+.contact-success-stamp {
+  margin-bottom: 0.2rem;
 }
 .contact-modal-close {
   margin-top: 0.5rem;

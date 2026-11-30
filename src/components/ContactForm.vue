@@ -14,6 +14,7 @@ import { useBonusStore } from '../stores/bonus';
 import { useReferralStore } from '../stores/referral';
 import { useSettingsStore } from '../stores/settings';
 import { storeToRefs } from 'pinia';
+import WaxStamp from './WaxStamp.vue';
 
 defineProps<{ isBound?: boolean }>();
 
@@ -384,12 +385,9 @@ async function submitContactForm(event: SubmitEvent) {
   <Teleport to="body">
     <div v-if="sent" class="contact-modal-backdrop" @click.self="sent = false">
       <div class="contact-modal" role="dialog" aria-modal="true" aria-label="Message sent">
-        <span class="contact-success-check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28">
-            <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2" />
-            <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
+        <!-- Sealed on send: the wax stamp replaces the check — the
+             message is sealed and sent. -->
+        <WaxStamp :play="true" :size="64" class="contact-success-stamp" />
         <p class="contact-success-title">{{ pendingConfirmation ? 'Check your email.' : 'Your login is ready.' }}</p>
         <p class="contact-success-sub" v-if="pendingConfirmation">We sent a confirmation link to {{ submittedEmail }} — it's good for 12 hours. Once you confirm, you'll land straight in your dashboard and we'll pick up the conversation about your project.</p>
         <p class="contact-success-sub" v-else>Your message has been sent. Chris will follow up with you within 3 days to discuss your project — sign in to your dashboard to follow the conversation.</p>

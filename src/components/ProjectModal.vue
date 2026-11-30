@@ -5,6 +5,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import type { Project } from '../lib/projects';
 import { useModalA11y } from '../composables/useModalA11y';
 import ProjectShowcase from './ProjectShowcase.vue';
+import WaxStamp from './WaxStamp.vue';
 
 defineProps<{ project: Project }>();
 
@@ -46,6 +47,11 @@ onUnmounted(() => {
       >
         <span aria-hidden="true">&times;</span>
       </button>
+      <!-- Sealed on open: the wax stamp is the project's stamp of
+           approval, pressed when the sheet opens. -->
+      <div class="project-modal-stamp" aria-hidden="true">
+        <WaxStamp :play="true" :size="56" />
+      </div>
       <ProjectShowcase :project="project" />
     </div>
   </div>

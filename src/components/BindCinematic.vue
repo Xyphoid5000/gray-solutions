@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { gsap } from 'gsap';
 import { chapters } from '../lib/chapters';
 import Bookshelf from './Bookshelf.vue';
@@ -9,6 +9,7 @@ import DeskCandle from './DeskCandle.vue';
 import DeskPhone from './DeskPhone.vue';
 import FirstDraft from './FirstDraft.vue';
 import RemoteControl from './RemoteControl.vue';
+import WaxStamp from './WaxStamp.vue';
 import { useSettingsStore } from '../stores/settings';
 
 defineProps<{ bonusContent?: boolean }>();
@@ -34,21 +35,19 @@ const flatSpine = ref<HTMLElement | null>(null);
 const msCover = ref<HTMLElement | null>(null);
 const veil = ref<HTMLElement | null>(null);
 const playing = ref(false);
-const titleTyped = ref('');
-const titled = ref(false);
-/** The book's title, typed on during the binding — follows the
-    settings app's site name like the cover does. */
-function brandTitle() {
-  return `${settings.siteName}.`;
-}
+/** Flipped once the cover is sealed — the wax stamp then seals the
+    bound book's cover before it lifts off the desk. */
+const stampPlay = ref(false);
+/** The wordmark cover only renders for the default name; a renamed
+    site falls back to the typed cover. */
+const isDefaultName = computed(() => settings.siteName === 'Gray Web Solutions');
 
 let tl: gsap.core.Timeline | null = null;
 
 /** Restore the overlay to its resting state and hand off. */
 function finish() {
   const ov = overlay.value;
-  titleTyped.value = brandTitle();
-  titled.value = true;
+  stampPlay.value = false;
   if (ov) gsap.set(ov, { display: 'none', opacity: 0 });
   if (stack.value) {
     stack.value.innerHTML = '';
@@ -155,8 +154,7 @@ function start() {
     scaleY: 1,
   });
   gsap.set(vl, { opacity: 0 });
-  titleTyped.value = '';
-  titled.value = false;
+  stampPlay.value = false;
   st.innerHTML = '';
   playing.value = true;
 
@@ -320,33 +318,27 @@ function start() {
   T.set(st, { display: 'none' }, tuckAt + 0.55);
   const b4 = tuckAt + 1.0;
 
-  // Beat 5 — the title is written on.
-  const titleAt = b4 + 0.15;
-  const fullTitle = brandTitle();
-  for (let i = 0; i < fullTitle.length; i++) {
-    const ch = fullTitle[i];
-    T.call(
-      () => {
-        titleTyped.value += ch;
-      },
-      [],
-      titleAt + i * 0.09,
-    );
-  }
-  const titledAt = titleAt + fullTitle.length * 0.09;
+  // Beat 5 — the cover is already dressed (wordmark, or the typed
+  // title for a renamed site). No typing: the cover just settles
+  // for a beat before the seal.
+  const b5 = b4 + 0.75;
+
+  // Beat 5b — the seal: wax drips onto the cover, a stamper presses
+  // it and lifts away, leaving the seal on the bound book.
+  const stampAt = b5 + 0.15;
   T.call(
     () => {
-      titled.value = true;
+      stampPlay.value = true;
     },
     [],
-    titledAt,
+    stampAt,
   );
-  const b5 = titledAt + 0.9;
+  const b5b = stampAt + 2.3;
 
   // Beat 6a — the flat cover becomes a real 3D book and lifts itself
   // off the desk. The book turns to show its thickness — the 3D
   // moment reads clearly.
-  const grabAt = b5 + 0.15;
+  const grabAt = b5b + 0.15;
   T.to(cv, { opacity: 0, duration: 0.25, ease: 'power1.in' }, grabAt);
   T.set(cv, { display: 'none' }, grabAt + 0.3);
   T.set(b3d, { display: 'block' }, grabAt);
@@ -454,35 +446,58 @@ defineExpose({ start });
     <div ref="stack" class="bind-stack" aria-hidden="true"></div>
 
     <!-- The stamped MANUSCRIPT cover: drops in front of the stack,
-         stamp facing the viewer, then flies away on its own. -->
+         stamp facing the viewer, then flies away on its own. The
+         stamp is the manuscript's own logo lockup, like its front
+         page — not the MANUSCRIPT text. -->
     <div ref="msCover" class="bind-mscover" aria-hidden="true">
       <div class="bind-mscover-frame">
-        <p class="bind-mscover-stamp">Manuscript</p>
+        <p v-if="isDefaultName" class="bind-mscover-stamp bind-mscover-stamp-logo" aria-hidden="true">
+          <img class="bind-mscover-monogram" src="/img/gws-monogram-ink.png" alt="" />
+          <img class="bind-mscover-wordmark" src="/img/gws-wordmark-ink.png" alt="" />
+        </p>
+        <p v-else class="bind-mscover-stamp">Manuscript</p>
         <p class="bind-mscover-sub">Six pages &middot; first draft</p>
       </div>
     </div>
 
-    <!-- The bound book cover. -->
-    <div ref="coverEl" class="bind-cover" :class="{ titled }" aria-hidden="true">
+    <!-- The bound book cover: the wordmark when it's the GWS book
+         under its default name (seal stamped at the top), otherwise
+         the typed cover. Nothing is typed in the binding — the cover
+         is dressed from the start and only the seal is stamped. -->
+    <div ref="coverEl" class="bind-cover" aria-hidden="true">
       <div class="bind-cover-frame">
-        <span class="bind-mark">{{ settings.logoMark }}</span>
-        <p v-if="!titled" class="bind-title bind-title-typing">
-          {{ titleTyped }}<span class="type-cursor"></span>
-        </p>
-        <p v-else class="bind-title">Gray<br />Solutions<em>.</em></p>
-        <p class="bind-tag"><em>Websites that tell stories.</em></p>
-        <p class="bind-by">Chris Gray</p>
+        <template v-if="isDefaultName">
+          <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
+          <img class="bind-cover-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
+        </template>
+        <template v-else>
+          <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
+          <span class="bind-mark">{{ settings.logoMark }}</span>
+          <p class="bind-title">{{ settings.siteName }}<em>.</em></p>
+          <p class="bind-tag"><em>Websites that tell stories.</em></p>
+          <p class="bind-by">Chris Gray</p>
+        </template>
       </div>
     </div>
 
-    <!-- The finished book as a 3D object: lifts and files itself. -->
+    <!-- The finished book as a 3D object: lifts and files itself.
+         Same cover as the flat one — wordmark with the seal at the
+         top, so the stamp and the finished book agree. -->
     <div ref="book3d" class="bind-book3d" aria-hidden="true">
       <div class="b3d-face b3d-front">
         <div class="b3d-frame">
-          <span class="b3d-mark">{{ settings.logoMark }}</span>
-          <p class="b3d-title">{{ settings.siteName }}<em>.</em></p>
-          <p class="b3d-tag"><em>Websites that tell stories.</em></p>
-          <p class="b3d-by">Chris Gray</p>
+          <!-- The seal, stamped on the flat cover a beat earlier — it
+               rides along when the book goes 3D. -->
+          <img class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
+          <template v-if="isDefaultName">
+            <img class="b3d-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
+          </template>
+          <template v-else>
+            <span class="b3d-mark">{{ settings.logoMark }}</span>
+            <p class="b3d-title">{{ settings.siteName }}<em>.</em></p>
+            <p class="b3d-tag"><em>Websites that tell stories.</em></p>
+            <p class="b3d-by">Chris Gray</p>
+          </template>
         </div>
       </div>
       <div class="b3d-face b3d-spine"><span>{{ settings.siteName }}</span></div>
@@ -657,6 +672,27 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* The manuscript's own logo lockup as its stamp — monogram in the
+   copper box beside the wordmark, in the same double border. */
+.bind-mscover-stamp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.6em;
+}
+.bind-mscover-monogram {
+  height: 1.7rem;
+  width: auto;
+  background: var(--ember);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  display: block;
+}
+.bind-mscover-wordmark {
+  height: 1.05rem;
+  width: auto;
+  display: block;
+}
 .bind-mscover-sub {
   font-size: 0.85rem;
   color: rgba(60, 45, 30, 0.65);
@@ -679,7 +715,8 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
     inset 0 0 40px rgba(0, 0, 0, 0.5);
 }
 /* The finished cover, matching the bound book on the home page:
-   G. mark, Gray Web Solutions., tagline, byline. */
+   wordmark with the seal stamped at the top (typed cover for a
+   renamed site). */
 .bind-cover-frame {
   flex: 1;
   margin: 13px;
@@ -691,6 +728,12 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   text-align: center;
   padding: 1.2rem 0.8rem;
   gap: 0.55rem;
+}
+.bind-cover-wordmark {
+  width: min(78%, 210px);
+  height: auto;
+  display: block;
+  flex: none;
 }
 .bind-mark {
   font-family: var(--serif);
@@ -706,29 +749,11 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   letter-spacing: -0.01em;
   margin: 0;
   color: #f2ecdf;
-  min-height: 2.2em;
 }
 .bind-title em {
   font-style: italic;
   color: #d08a4e;
   font-weight: 400;
-}
-/* While the title is being written it types on one line; once done it
-   settles into the two-line treatment above. */
-.bind-title-typing {
-  font-size: 1.8rem;
-}
-/* The mark, tagline and byline fade in once the title is written. */
-.bind-mark,
-.bind-tag,
-.bind-by {
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.bind-cover.titled .bind-mark,
-.bind-cover.titled .bind-tag,
-.bind-cover.titled .bind-by {
-  opacity: 1;
 }
 .bind-tag {
   font-family: var(--serif);
@@ -744,6 +769,12 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   text-transform: uppercase;
   color: #6f6a5e;
   margin: auto 0 0;
+}
+/* The wax stamp on the bound cover: at the top of the frame, above
+   the wordmark — the same spot the seal sits on the finished book. */
+.bind-cover-stamp {
+  margin-bottom: 0.9rem;
+  flex: none;
 }
 /* The finished book as a 3D object: front, spine, page block. */
 .bind-book3d {
@@ -819,6 +850,23 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   color: #6f6a5e;
   margin: auto 0 0;
 }
+/* The seal on the 3D book's front, at the top above the wordmark —
+   the same spot the stamp lands on the flat cover. */
+.b3d-seal {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.9rem;
+  flex: none;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+}
+.b3d-wordmark {
+  width: min(78%, 210px);
+  height: auto;
+  display: block;
+  flex: none;
+}
 .b3d-spine {
   top: 0;
   bottom: 0;
@@ -838,7 +886,8 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #d08a4e;
+  /* Same cream as the cover wordmark, so cover and spine agree. */
+  color: #faf6ec;
   white-space: nowrap;
 }
 .b3d-pages {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { gsap } from 'gsap';
 import PullCord from './PullCord.vue';
@@ -9,6 +9,13 @@ import { storeToRefs } from 'pinia';
 
 const props = defineProps<{ bonusContent?: boolean }>();
 const { siteName, logoMark } = storeToRefs(useSettingsStore());
+
+/** The GWS logo lockup (image) is the brand only while the site name is
+    the default. Renaming the site in the desk-phone settings falls back
+    to the text brand (first-letter mark + live site name) so the playful
+    rename keeps working — the image can't spell a new name. The document
+    title still follows the rename either way (see the settings store). */
+const isDefaultName = computed(() => siteName.value === 'Gray Web Solutions');
 
 const emit = defineEmits<{
   contact: [];
@@ -201,12 +208,25 @@ function retractCord(done: () => void) {
     <div class="nav-inner">
       <a
         class="brand"
+        :class="{ 'brand--logo': isDefaultName }"
         href="#/"
         @click.prevent="emit('home')"
         :aria-label="`${siteName} — back to the cover`"
       >
-        <span class="brand-mark" aria-hidden="true">{{ logoMark }}</span>
-        <span>{{ siteName }}<em>.</em></span>
+        <span v-if="isDefaultName" class="brand-logo">
+          <span class="brand-logo-box">
+            <img class="brand-logo-mono brand-logo-mono-dark" src="/img/gws-monogram-dark.png" alt="" aria-hidden="true" />
+            <img class="brand-logo-mono brand-logo-mono-light" src="/img/gws-monogram-ink.png" alt="" aria-hidden="true" />
+          </span>
+          <span class="brand-logo-word">
+            <img class="brand-logo-word-dark" src="/img/gws-wordmark-cream.png" alt="" aria-hidden="true" />
+            <img class="brand-logo-word-light" src="/img/gws-wordmark-ink.png" alt="" aria-hidden="true" />
+          </span>
+        </span>
+        <template v-else>
+          <span class="brand-mark" aria-hidden="true">{{ logoMark }}</span>
+          <span>{{ siteName }}<em>.</em></span>
+        </template>
         <span v-if="cordMounted" ref="cordWrap" class="brand-cord-wrap">
           <PullCord ref="pullCord" />
         </span>
