@@ -81,18 +81,18 @@ const emit = defineEmits<{
   overflow: visible;
 }
 .wax {
-  fill: #e8dcc8;
-  stroke: rgba(90, 70, 50, 0.35);
+  fill: #7a1819;
+  stroke: rgba(45, 10, 8, 0.5);
   stroke-width: 1;
 }
 .wax-top {
-  fill: #f2e8d5;
+  fill: #96281e;
 }
 .wick {
   fill: #2a2018;
 }
 .drip {
-  fill: #e8dcc8;
+  fill: #7a1819;
   opacity: 0.9;
 }
 .flame-outer {
