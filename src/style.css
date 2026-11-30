@@ -1107,6 +1107,13 @@ html[data-theme='dark'] .laptop-photo {
 .finale .fin-actions {
   margin-top: 1.2rem;
 }
+/* The seal of approval at the end of the book: centered under the last
+   line, stamped once the typing finishes. */
+.finale .fin-seal {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
 .finale .typed-text {
   white-space: pre-wrap;
 }
@@ -1691,11 +1698,10 @@ html[data-theme='dark'] .read-pile .pile-page .pile-tab-mark {
   animation: seal-press 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
   pointer-events: none;
 }
-.wax-seal svg {
+.wax-seal img {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
   filter: drop-shadow(0 3px 4px rgba(60, 8, 2, 0.35));
 }
 @keyframes seal-press {

@@ -181,7 +181,7 @@ defineExpose({ rotateBy });
       </span>
       <!-- Front cover. -->
       <span class="book3d-front">
-        <span v-if="mark" class="book3d-front-mark">{{ mark }}<WaxSeal v-if="bonus.enabled && showBonusToggle" class="wax-seal--book3d" /></span>
+        <span v-if="mark" class="book3d-front-mark">{{ mark }}<WaxSeal v-if="showBonusToggle" class="wax-seal--book3d" /></span>
         <span class="book3d-front-title">{{ title }}</span>
         <span v-if="tagline" class="book3d-front-tag">{{ tagline }}</span>
         <span v-if="author" class="book3d-front-author">{{ author }}</span>

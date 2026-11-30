@@ -631,7 +631,7 @@ onUnmounted(() => {
           <div class="b-manuscript-frame">
             <p class="b-stamp">{{ settings.siteName }}</p>
             <p class="b-msub">Five chapters &middot; final draft</p>
-            <WaxSeal v-if="bonusContent" />
+            <WaxSeal />
           </div>
         </div>
         <div class="ms-back">
