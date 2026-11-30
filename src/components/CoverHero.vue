@@ -7,7 +7,6 @@ import { manuscriptBound } from '../lib/manuscript';
 import { contactTarget } from '../lib/contact';
 import { motionReduced } from '../utils/a11y';
 import { useSettingsStore } from '../stores/settings';
-import WaxSeal from './WaxSeal.vue';
 
 const settings = useSettingsStore();
 
@@ -640,7 +639,6 @@ onUnmounted(() => {
             </p>
             <p v-else class="b-stamp">{{ settings.siteName }}</p>
             <p class="b-msub">Five chapters &middot; final draft</p>
-            <WaxSeal />
           </div>
         </div>
         <div class="ms-back">

@@ -9,6 +9,7 @@ import DeskCandle from './DeskCandle.vue';
 import DeskPhone from './DeskPhone.vue';
 import FirstDraft from './FirstDraft.vue';
 import RemoteControl from './RemoteControl.vue';
+import WaxStamp from './WaxStamp.vue';
 import { useSettingsStore } from '../stores/settings';
 
 defineProps<{ bonusContent?: boolean }>();
@@ -36,6 +37,9 @@ const veil = ref<HTMLElement | null>(null);
 const playing = ref(false);
 const titleTyped = ref('');
 const titled = ref(false);
+/** Flipped once the title is written — the wax stamp then seals the
+    bound book's cover before it lifts off the desk. */
+const stampPlay = ref(false);
 /** The book's title, typed on during the binding — follows the
     settings app's site name like the cover does. */
 function brandTitle() {
@@ -49,6 +53,7 @@ function finish() {
   const ov = overlay.value;
   titleTyped.value = brandTitle();
   titled.value = true;
+  stampPlay.value = false;
   if (ov) gsap.set(ov, { display: 'none', opacity: 0 });
   if (stack.value) {
     stack.value.innerHTML = '';
@@ -157,6 +162,7 @@ function start() {
   gsap.set(vl, { opacity: 0 });
   titleTyped.value = '';
   titled.value = false;
+  stampPlay.value = false;
   st.innerHTML = '';
   playing.value = true;
 
@@ -343,10 +349,22 @@ function start() {
   );
   const b5 = titledAt + 0.9;
 
+  // Beat 5b — the seal: wax drips onto the cover, a stamper presses
+  // it and lifts away, leaving the seal on the bound book.
+  const stampAt = b5 + 0.15;
+  T.call(
+    () => {
+      stampPlay.value = true;
+    },
+    [],
+    stampAt,
+  );
+  const b5b = stampAt + 2.3;
+
   // Beat 6a — the flat cover becomes a real 3D book and lifts itself
   // off the desk. The book turns to show its thickness — the 3D
   // moment reads clearly.
-  const grabAt = b5 + 0.15;
+  const grabAt = b5b + 0.15;
   T.to(cv, { opacity: 0, duration: 0.25, ease: 'power1.in' }, grabAt);
   T.set(cv, { display: 'none' }, grabAt + 0.3);
   T.set(b3d, { display: 'block' }, grabAt);
@@ -472,6 +490,7 @@ defineExpose({ start });
         <p v-else class="bind-title">Gray<br />Solutions<em>.</em></p>
         <p class="bind-tag"><em>Websites that tell stories.</em></p>
         <p class="bind-by">Chris Gray</p>
+        <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
       </div>
     </div>
 
@@ -483,6 +502,9 @@ defineExpose({ start });
           <p class="b3d-title">{{ settings.siteName }}<em>.</em></p>
           <p class="b3d-tag"><em>Websites that tell stories.</em></p>
           <p class="b3d-by">Chris Gray</p>
+          <!-- The seal, stamped on the flat cover a beat earlier — it
+               rides along when the book goes 3D. -->
+          <img class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
         </div>
       </div>
       <div class="b3d-face b3d-spine"><span>{{ settings.siteName }}</span></div>
@@ -745,6 +767,12 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   color: #6f6a5e;
   margin: auto 0 0;
 }
+/* The wax stamp on the bound cover: sits at the bottom of the frame
+   under the byline, with room above for the stamper to drop in. */
+.bind-cover-stamp {
+  margin-top: 0.9rem;
+  flex: none;
+}
 /* The finished book as a 3D object: front, spine, page block. */
 .bind-book3d {
   --t: 36px;
@@ -818,6 +846,17 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   text-transform: uppercase;
   color: #6f6a5e;
   margin: auto 0 0;
+}
+/* The seal on the 3D book's front, same spot as the stamp on the
+   flat cover — it rides along when the book goes 3D. */
+.b3d-seal {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-top: 0.9rem;
+  flex: none;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
 }
 .b3d-spine {
   top: 0;
