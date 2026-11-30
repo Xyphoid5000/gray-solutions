@@ -1349,6 +1349,29 @@ html[data-theme='dark'] .pile-num {
 html[data-theme='dark'] .pile-stamp {
   color: rgba(120, 70, 40, 0.9);
 }
+/* The cover card's stamp is the GWS logo lockup (like the manuscript
+   front page), not the site name in text — same double border, same
+   tilt, just the mark. The card is paper in both themes, so the ink
+   lockup works everywhere. */
+.pile-stamp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.28em 0.45em;
+}
+.pile-stamp-monogram {
+  height: 0.95rem;
+  width: auto;
+  background: var(--ember);
+  border-radius: 3px;
+  padding: 0.12em 0.28em;
+  display: block;
+}
+.pile-stamp-wordmark {
+  height: 0.62rem;
+  width: auto;
+  display: block;
+}
 /* Bound mode: the cover card is the finished book, not the manuscript. */
 .read-pile .pile-page.is-bound,
 .pile-scatter-card.is-bound,

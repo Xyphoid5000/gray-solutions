@@ -16,6 +16,9 @@ gsap.registerPlugin(Flip);
     the top bun, each chapter page is its topping. */
 const settings = useSettingsStore();
 const sandwich = computed(() => settings.sandwich);
+/** The GWS logo stamp only renders for the default name; a renamed
+    site falls back to the plain text stamp, like the manuscript. */
+const isDefaultName = computed(() => settings.siteName === 'Gray Web Solutions');
 /** Bound book cover title: site name stacked by word (Gray / Solutions).
     Escaped — the name comes from settings input. */
 const boundTitleHtml = computed(() =>
@@ -796,7 +799,8 @@ function onTouchEnd(e: TouchEvent) {
         <!-- Sandwich mode: the manuscript cover is the top bun. -->
         <SandwichIngredient v-if="sandwich" kind="bun-top" compact />
         <template v-else>
-          <span v-if="!manuscriptBound" class="pile-stamp" aria-hidden="true">{{ settings.siteName }}</span>
+          <span v-if="!manuscriptBound && isDefaultName" class="pile-stamp pile-stamp-logo" aria-hidden="true"><img class="pile-stamp-monogram" src="/img/gws-monogram-ink.png" alt="" /><img class="pile-stamp-wordmark" src="/img/gws-wordmark-ink.png" alt="" /></span>
+          <span v-else-if="!manuscriptBound" class="pile-stamp" aria-hidden="true">{{ settings.siteName }}</span>
           <span v-else class="pile-cover-title" aria-hidden="true" v-html="boundTitleHtml"></span>
         </template>
       </button>
@@ -829,7 +833,8 @@ function onTouchEnd(e: TouchEvent) {
           <!-- Sandwich mode: the manuscript cover is the top bun. -->
           <SandwichIngredient v-if="sandwich" kind="bun-top" compact />
           <template v-else>
-            <span v-if="!manuscriptBound" class="pile-stamp" aria-hidden="true">{{ settings.siteName }}</span>
+            <span v-if="!manuscriptBound && isDefaultName" class="pile-stamp pile-stamp-logo" aria-hidden="true"><img class="pile-stamp-monogram" src="/img/gws-monogram-ink.png" alt="" /><img class="pile-stamp-wordmark" src="/img/gws-wordmark-ink.png" alt="" /></span>
+          <span v-else-if="!manuscriptBound" class="pile-stamp" aria-hidden="true">{{ settings.siteName }}</span>
             <span v-else class="pile-cover-title" aria-hidden="true" v-html="boundTitleHtml"></span>
           </template>
           <span class="pile-grid-label" aria-hidden="true">{{ manuscriptBound ? 'Book cover' : 'Manuscript cover' }}</span>

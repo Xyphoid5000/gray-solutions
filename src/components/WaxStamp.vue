@@ -1,13 +1,14 @@
 <!--
   Wax stamp: the seal of approval, applied live — the way it really
-  happens. Red wax drips onto the page and settles into a blob; a
-  physical stamper presses down on the blob and lifts away, leaving
-  the seal behind. Reusable anywhere a piece of work gets sealed —
-  the binding, the end of the book, a featured project opening, a
-  sent form. Pass :play="true" when the moment arrives; the component
-  does the rest. Reduced motion shows the seal statically, no drip,
-  no stamper. The size clamps down on narrow screens so it never
-  overwhelms a phone page.
+  happens, seen from above. Red wax drips onto the page and settles
+  into a blob; a stamper (seen from the top, a metal disc with a
+  wooden knob) swoops down onto the blob, growing as it nears the
+  page, presses, and lifts away, leaving the seal behind. Reusable
+  anywhere a piece of work gets sealed — the binding, the end of the
+  book, a featured project opening, a sent form. Pass :play="true"
+  when the moment arrives; the component does the rest. Reduced
+  motion shows the seal statically, no drip, no stamper. The size
+  clamps down on narrow screens so it never overwhelms a phone page.
 -->
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
@@ -27,6 +28,7 @@ const props = withDefaults(
 const dropEl = ref<HTMLElement | null>(null);
 const blobEl = ref<HTMLElement | null>(null);
 const stamperEl = ref<HTMLElement | null>(null);
+const shadowEl = ref<HTMLElement | null>(null);
 const sealEl = ref<HTMLElement | null>(null);
 let tl: gsap.core.Timeline | null = null;
 let played = false;
@@ -34,21 +36,25 @@ let played = false;
 function setParked() {
   if (dropEl.value) gsap.set(dropEl.value, { y: -70, scaleX: 1, scaleY: 1, opacity: 0 });
   if (blobEl.value) gsap.set(blobEl.value, { scale: 0.3, opacity: 0 });
-  if (stamperEl.value) gsap.set(stamperEl.value, { y: '-110%', opacity: 0 });
+  if (stamperEl.value)
+    gsap.set(stamperEl.value, { xPercent: -50, yPercent: -50, scale: 0.45, opacity: 0 });
+  if (shadowEl.value) gsap.set(shadowEl.value, { xPercent: -50, yPercent: -50, scale: 0.6, opacity: 0 });
   if (sealEl.value) gsap.set(sealEl.value, { scale: 1.15, rotation: -7, opacity: 0 });
 }
 
 /**
- * The stamp, beat by beat:
+ * The stamp, beat by beat, from above:
  * 1. red wax drips down and settles into a blob;
- * 2. a physical stamper presses down on the blob and lifts away;
+ * 2. the stamper swoops down onto the blob — growing as it nears the
+ *    page, the way a thing does when it comes toward you — presses,
+ *    and lifts away;
  * 3. the seal is left behind where the stamper pressed.
  */
 function stamp() {
-  if (!dropEl.value || !blobEl.value || !stamperEl.value || !sealEl.value || played) return;
+  if (!dropEl.value || !blobEl.value || !stamperEl.value || !shadowEl.value || !sealEl.value || played) return;
   played = true;
   if (motionReduced()) {
-    gsap.set([dropEl.value, blobEl.value, stamperEl.value], { opacity: 0 });
+    gsap.set([dropEl.value, blobEl.value, stamperEl.value, shadowEl.value], { opacity: 0 });
     gsap.set(sealEl.value, { scale: 1, rotation: -7, opacity: 1 });
     return;
   }
@@ -62,16 +68,22 @@ function stamp() {
     .to(dropEl.value, { opacity: 0, duration: 0.12 }, 0.5)
     // The blob settles where the wax landed and stays.
     .to(blobEl.value, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)' }, 0.45)
-    // 2. The stamper drops in from above and presses the blob.
-    .to(stamperEl.value, { opacity: 1, duration: 0.12 }, 0.95)
-    .to(stamperEl.value, { y: '0%', duration: 0.5, ease: 'power2.in' }, 0.95)
-    .to(blobEl.value, { scaleY: 0.88, duration: 0.12, ease: 'power2.in' }, 1.45)
-    .to(blobEl.value, { scaleY: 1, duration: 0.2, ease: 'power2.out' }, 1.57)
-    // 3. The stamper lifts away, leaving the seal behind.
-    .to(stamperEl.value, { y: '-110%', duration: 0.55, ease: 'power2.out' }, 1.7)
-    .to(stamperEl.value, { opacity: 0, duration: 0.25 }, 1.95)
-    .to(sealEl.value, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.4)' }, 1.75)
-    .to(blobEl.value, { opacity: 0, duration: 0.3 }, 1.75);
+    // 2. The stamper swoops down from above: it grows as it nears the
+    // page, its shadow swelling with it, then presses the blob.
+    .to(stamperEl.value, { opacity: 1, duration: 0.15 }, 0.95)
+    .to(stamperEl.value, { scale: 1, duration: 0.6, ease: 'power3.in' }, 0.95)
+    .to(shadowEl.value, { opacity: 0.55, scale: 1, duration: 0.6, ease: 'power3.in' }, 0.95)
+    .to(blobEl.value, { scaleY: 0.88, duration: 0.12, ease: 'power2.in' }, 1.55)
+    .to(stamperEl.value, { scale: 1.04, duration: 0.12, ease: 'power2.in' }, 1.55)
+    .to(blobEl.value, { scaleY: 1, duration: 0.2, ease: 'power2.out' }, 1.67)
+    .to(stamperEl.value, { scale: 1, duration: 0.2, ease: 'power2.out' }, 1.67)
+    // 3. The stamper lifts away, shrinking as it recedes, leaving the
+    // seal behind.
+    .to(stamperEl.value, { scale: 0.45, duration: 0.55, ease: 'power2.out' }, 1.8)
+    .to(stamperEl.value, { opacity: 0, duration: 0.25 }, 2.05)
+    .to(shadowEl.value, { opacity: 0, scale: 0.6, duration: 0.55, ease: 'power2.out' }, 1.8)
+    .to(sealEl.value, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.4)' }, 1.85)
+    .to(blobEl.value, { opacity: 0, duration: 0.3 }, 1.85);
 }
 
 watch(
@@ -104,9 +116,10 @@ onUnmounted(() => {
     <div class="wax-stamp-stage">
       <div ref="blobEl" class="wax-stamp-blob"></div>
       <div ref="dropEl" class="wax-stamp-drop"></div>
+      <div ref="shadowEl" class="wax-stamp-shadow"></div>
       <div ref="stamperEl" class="wax-stamp-stamper">
-        <div class="stamper-handle"></div>
-        <div class="stamper-base"></div>
+        <div class="stamper-disc"></div>
+        <div class="stamper-knob"></div>
       </div>
       <img ref="sealEl" class="wax-stamp-seal" src="/img/gws-seal.png" alt="" />
     </div>
@@ -153,41 +166,53 @@ onUnmounted(() => {
   background: radial-gradient(circle at 35% 30%, #f2492f, #c22a14 55%, #7d130a);
   transform-origin: center bottom;
 }
-/* The physical stamper: a turned-wood handle over a flat metal face.
-   It drops from above the stage, presses the blob, and lifts away.
-   Parked above the stage; at rest its face sits on the blob (the
-   stage's center), handle rising above the seal. */
+/* The stamper's shadow on the page: it swells and darkens as the
+   stamper nears, and fades as it lifts away. */
+.wax-stamp-shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 5, 2, 0.5) 0%, rgba(20, 5, 2, 0.18) 55%, transparent 72%);
+  z-index: 1;
+}
+/* The stamper, seen from directly above: a metal disc (the face)
+   with the wooden handle's round top in the middle. It does not
+   slide down the page — it grows as it comes toward you, presses,
+   and shrinks away. Centered with xPercent/yPercent in GSAP. */
 .wax-stamp-stamper {
   position: absolute;
   left: 50%;
-  top: -25%;
-  width: 78%;
-  height: 75%;
-  margin-left: -39%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  top: 50%;
+  width: 94%;
+  height: 94%;
   z-index: 2;
 }
-.stamper-handle {
-  width: 24%;
-  height: 62%;
-  border-radius: 999px 999px 6px 6px;
-  background: linear-gradient(90deg, #4a2c17 0%, #7a4a28 45%, #4a2c17 100%);
+.stamper-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #e8ebef 0%, #b9bec6 38%, #7c818a 68%, #4c5058 100%);
   box-shadow:
-    inset 0 2px 3px rgba(255, 220, 180, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.35);
+    inset 0 2px 4px rgba(255, 255, 255, 0.7),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.45);
 }
-.stamper-base {
-  width: 100%;
-  height: 20%;
-  margin-top: -2%;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #8a8f96 0%, #5c6167 45%, #3a3e43 100%);
+.stamper-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52%;
+  height: 52%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #a4713d 0%, #7a4a28 45%, #4a2c17 100%);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
-    0 3px 6px rgba(0, 0, 0, 0.4);
+    inset 0 2px 4px rgba(255, 220, 180, 0.4),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.5),
+    0 2px 5px rgba(0, 0, 0, 0.4);
 }
 .wax-stamp-seal {
   position: absolute;
