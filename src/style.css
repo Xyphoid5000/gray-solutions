@@ -350,6 +350,66 @@ a {
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* New GWS logo lockup (default site name only): copper box around just
+   the GWS monogram, wordmark to the right, GRAY centered on the monogram.
+   The monogram and wordmark each carry a light + dark image; only one
+   shows per theme. Dark GWS is the header-navy "knockout" (it reads as
+   the blue header showing through the copper); light GWS is ink, the
+   same color as the ink wordmark. */
+.brand-logo {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 0;
+}
+.brand-logo-box {
+  width: 90px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--ember);
+  display: grid;
+  place-items: center;
+}
+.brand-logo-mono {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+.brand-logo-word {
+  display: block;
+  /* Wordmark top sits 14px below the lockup top: the box top is the
+     lockup top, the monogram sits 8px down inside the box, and GRAY
+     needs 6px more so its center lands on the monogram's center. */
+  margin-top: 14px;
+  line-height: 0;
+}
+.brand-logo-word img {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+.brand-logo-box img.brand-logo-mono-light,
+.brand-logo-word img.brand-logo-word-light {
+  display: none;
+}
+:root[data-theme='light'] .brand-logo-box img.brand-logo-mono-light,
+:root[data-theme='light'] .brand-logo-word img.brand-logo-word-light {
+  display: block;
+}
+:root[data-theme='light'] .brand-logo-box img.brand-logo-mono-dark,
+:root[data-theme='light'] .brand-logo-word img.brand-logo-word-dark {
+  display: none;
+}
+/* With the logo lockup, the pull cord hangs from the W. The wrap's left
+   edge lands at the brand's left edge by static position, and the cord
+   itself is 36px wide, so its center sits 18px right of the wrap's left.
+   The W's center is 47px from the brand's left (10px box padding + 53%
+   of the 70px monogram), so the wrap's left is 47 - 18 = 29px. The
+   renamed text brand keeps the cord's default static position, centered
+   on the G. mark. */
+.brand--logo .brand-cord-wrap {
+  left: 29px;
+}
 .nav-contact {
   font: inherit;
   font-size: 0.8rem;
