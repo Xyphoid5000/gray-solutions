@@ -681,6 +681,13 @@ html[data-theme='dark'] .laptop-photo {
 .project-modal-sheet .ch-kicker {
   color: #b06a2a;
 }
+/* The wax stamp pressed when the project sheet opens — centered at
+   the top of the paper, above the showcase. */
+.project-modal-stamp {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
 .project-modal-sheet .ch-kicker::before {
   background: #b06a2a;
 }
@@ -3853,6 +3860,11 @@ html[data-theme='dark'] .page-tab {
 }
 .contact-modal .contact-success-check {
   color: #2e7d32;
+}
+/* The wax stamp on the sent-message modal — the seal is the success
+   mark, pressed when the modal opens. */
+.contact-success-stamp {
+  margin-bottom: 0.2rem;
 }
 .contact-modal-close {
   margin-top: 0.5rem;

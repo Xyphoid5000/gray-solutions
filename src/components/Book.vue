@@ -34,6 +34,14 @@ const emit = defineEmits<{
 const bonus = useBonusStore();
 const device = useDeviceStore();
 
+/** The Gray Web Solutions book wears the wordmark as its cover (not
+    the typed title/tagline/byline) — but only while the site still
+    carries its default name. A renamed site falls back to the typed
+    cover, and only the GWS book (bonus toggle) ever gets the wordmark. */
+const isWordmarkCover = computed(
+  () => props.showBonusToggle && props.title === 'Gray Web Solutions',
+);
+
 /* Drag-to-spin when pulled, like the manuscript. */
 const dragRotY = ref(0);
 const dragRotX = ref(0);
@@ -179,12 +187,20 @@ defineExpose({ rotateBy });
       <span class="book3d-spine">
         <span class="book3d-spine-label">{{ title }}</span>
       </span>
-      <!-- Front cover. -->
+      <!-- Front cover: the wordmark when it's the GWS book under its
+           default name — seal above it, nothing typed. Otherwise the
+           typed mark / title / tagline / author. -->
       <span class="book3d-front">
-        <span v-if="mark" class="book3d-front-mark">{{ mark }}<WaxSeal v-if="showBonusToggle" class="wax-seal--book3d" /></span>
-        <span class="book3d-front-title">{{ title }}</span>
-        <span v-if="tagline" class="book3d-front-tag">{{ tagline }}</span>
-        <span v-if="author" class="book3d-front-author">{{ author }}</span>
+        <template v-if="isWordmarkCover">
+          <WaxSeal v-if="showBonusToggle" class="wax-seal--book3d wax-seal--wordmark" />
+          <img class="book3d-front-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
+        </template>
+        <template v-else>
+          <span v-if="mark" class="book3d-front-mark">{{ mark }}<WaxSeal v-if="showBonusToggle" class="wax-seal--book3d" /></span>
+          <span class="book3d-front-title">{{ title }}</span>
+          <span v-if="tagline" class="book3d-front-tag">{{ tagline }}</span>
+          <span v-if="author" class="book3d-front-author">{{ author }}</span>
+        </template>
       </span>
       <!-- Back cover: synopsis, or bonus toggle for Gray Web Solutions. -->
       <span class="book3d-back">
@@ -354,6 +370,22 @@ defineExpose({ rotateBy });
   .wax-seal--book3d {
     animation: none;
   }
+}
+/* Wordmark cover: the seal sits in flow above the wordmark (not
+   pressed over a mark), and the wordmark is the whole cover. */
+.wax-seal--wordmark {
+  position: static;
+  width: 3.6rem;
+  margin: 0 0 0.6rem;
+  transform: rotate(-7deg);
+  animation: none;
+  flex: none;
+}
+.book3d-front-wordmark {
+  width: min(76%, 200px);
+  height: auto;
+  display: block;
+  flex: none;
 }
 .book3d-front-title {
   font-family: var(--serif);
