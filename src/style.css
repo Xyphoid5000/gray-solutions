@@ -224,7 +224,8 @@ a {
 }
 .ch-title {
   font-family: var(--serif);
-  font-weight: 500;
+  /* SemiBold — the wordmark's weight, so headlines sound like the brand. */
+  font-weight: 600;
   font-size: clamp(2.1rem, 5.2vw, 3.9rem);
   line-height: 1.08;
   letter-spacing: -0.01em;
@@ -572,7 +573,7 @@ html[data-theme='dark'] .laptop-photo {
 }
 .project-name {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.6rem, 3.4vw, 2.4rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -811,7 +812,7 @@ html[data-theme='dark'] .laptop-photo {
 .premise-point h3 {
   font-family: var(--serif);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.7rem;
 }
 .premise-point h3 em {
@@ -872,7 +873,7 @@ html[data-theme='dark'] .laptop-photo {
 .craft-card h3 {
   font-family: var(--serif);
   font-size: 1.6rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.8rem;
 }
 .craft-card p {
@@ -945,7 +946,7 @@ html[data-theme='dark'] .laptop-photo {
 .proof-panel h3 {
   font-family: var(--serif);
   font-size: clamp(1.9rem, 3.6vw, 3rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.1;
   margin: 1rem 0 1.1rem;
   text-wrap: balance;
@@ -1023,7 +1024,7 @@ html[data-theme='dark'] .laptop-photo {
 .arc-act h3 {
   font-family: var(--serif);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 0.6rem;
 }
 .arc-act p {
@@ -1041,7 +1042,7 @@ html[data-theme='dark'] .laptop-photo {
 }
 .fin h3 {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.7rem, 3.6vw, 2.5rem);
   letter-spacing: -0.01em;
   margin: 0 0 1rem;
@@ -1178,7 +1179,7 @@ html[data-theme='dark'] .laptop-photo {
 .about-monogram {
   font-family: var(--serif);
   font-size: 2.8rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ember);
   letter-spacing: 0.02em;
 }
