@@ -2,7 +2,6 @@
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { manuscriptBound } from '../lib/manuscript';
 import { motionReduced } from '../utils/a11y';
-import WaxStamp from './WaxStamp.vue';
 
 const props = defineProps<{ active?: boolean }>();
 
@@ -173,10 +172,6 @@ onUnmounted(() => {
             aria-hidden="true"
           ></span>
         </p>
-        <!-- The finished manuscript gets sealed once the last line is typed. -->
-        <div class="fin-seal">
-          <WaxStamp :play="typingDone" :size="110" />
-        </div>
         <div class="fin-actions ui-late">
           <button class="btn btn-solid" @click="emit('contact')">
             Start your story <span class="arrow" aria-hidden="true">&rarr;</span>

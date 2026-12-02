@@ -39,7 +39,7 @@ const playing = ref(false);
     bound book's cover before it lifts off the desk. */
 const stampPlay = ref(false);
 /** The wordmark cover only renders for the default name; a renamed
-    site falls back to the typed cover. */
+    site shows its name in cream text on the cover instead. */
 const isDefaultName = computed(() => settings.siteName === 'Gray Web Solutions');
 
 let tl: gsap.core.Timeline | null = null;
@@ -455,15 +455,16 @@ defineExpose({ start });
           <img class="bind-mscover-monogram" src="/img/gws-monogram-ink.png" alt="" />
           <img class="bind-mscover-wordmark" src="/img/gws-wordmark-ink.png" alt="" />
         </p>
-        <p v-else class="bind-mscover-stamp">Manuscript</p>
-        <p class="bind-mscover-sub">Six pages &middot; first draft</p>
+        <p v-else class="bind-mscover-stamp">{{ settings.siteName }}</p>
+        <p class="bind-mscover-sub">Five chapters &middot; final draft</p>
       </div>
     </div>
 
     <!-- The bound book cover: the wordmark when it's the GWS book
          under its default name (seal stamped at the top), otherwise
-         the typed cover. Nothing is typed in the binding — the cover
-         is dressed from the start and only the seal is stamped. -->
+         the new site name in cream text. Nothing is typed in the
+         binding — the cover is dressed from the start and only the
+         seal is stamped. -->
     <div ref="coverEl" class="bind-cover" aria-hidden="true">
       <div class="bind-cover-frame">
         <template v-if="isDefaultName">
@@ -472,10 +473,7 @@ defineExpose({ start });
         </template>
         <template v-else>
           <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
-          <span class="bind-mark">{{ settings.logoMark }}</span>
-          <p class="bind-title">{{ settings.siteName }}<em>.</em></p>
-          <p class="bind-tag"><em>Websites that tell stories.</em></p>
-          <p class="bind-by">Chris Gray</p>
+          <p class="bind-name">{{ settings.siteName }}</p>
         </template>
       </div>
     </div>
@@ -493,10 +491,7 @@ defineExpose({ start });
             <img class="b3d-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
           </template>
           <template v-else>
-            <span class="b3d-mark">{{ settings.logoMark }}</span>
-            <p class="b3d-title">{{ settings.siteName }}<em>.</em></p>
-            <p class="b3d-tag"><em>Websites that tell stories.</em></p>
-            <p class="b3d-by">Chris Gray</p>
+            <p class="b3d-name">{{ settings.siteName }}</p>
           </template>
         </div>
       </div>
@@ -617,6 +612,12 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   padding: 1rem;
   text-align: center;
 }
+/* The manuscript cover is a bind-page too (it fans with the stack),
+   but its own dashed frame provides the inset — the numbered cards'
+   padding would squeeze the lockup and clip the wordmark. */
+.bind-stack :deep(.bind-mscover.bind-page) {
+  padding: 0;
+}
 :deep(.bind-num) {
   font-family: var(--serif);
   font-size: 1.8rem;
@@ -673,28 +674,35 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   box-sizing: border-box;
 }
 /* The manuscript's own logo lockup as its stamp — monogram in the
-   copper box beside the wordmark, in the same double border. */
+   copper box beside the wordmark, in the same double border. Sized
+   to the home cover's lockup, scaled down for this narrower page
+   (220px vs 290px) so the wordmark fits without crowding. Fixed
+   rem padding/gap like the home stamp — the stamp's big clamp font
+   would inflate em-based spacing here. */
 .bind-mscover-stamp-logo {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.45em 0.6em;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
 }
 .bind-mscover-monogram {
-  height: 1.7rem;
+  height: 1.6rem;
   width: auto;
   background: var(--ember);
-  border-radius: 4px;
-  padding: 0.15em 0.35em;
+  border-radius: 6px;
+  padding: 4px 7px;
+  box-sizing: border-box;
   display: block;
 }
 .bind-mscover-wordmark {
-  height: 1.05rem;
+  height: 1.15rem;
   width: auto;
   display: block;
+  margin-top: 2px;
 }
 .bind-mscover-sub {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
   color: rgba(60, 45, 30, 0.65);
   margin: 0;
 }
@@ -715,8 +723,8 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
     inset 0 0 40px rgba(0, 0, 0, 0.5);
 }
 /* The finished cover, matching the bound book on the home page:
-   wordmark with the seal stamped at the top (typed cover for a
-   renamed site). */
+   wordmark with the seal stamped at the top (new site name in
+   cream text for a renamed site). */
 .bind-cover-frame {
   flex: 1;
   margin: 13px;
@@ -735,40 +743,16 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   display: block;
   flex: none;
 }
-.bind-mark {
-  font-family: var(--serif);
-  font-style: italic;
-  color: #d08a4e;
-  font-size: 1.5rem;
-}
-.bind-title {
+/* A renamed site's cover: the new name as cream text, sitting in
+   the wordmark's spot — no tagline, no byline, no amber. */
+.bind-name {
   font-family: var(--serif);
   font-weight: 480;
   font-size: clamp(1.9rem, 8vw, 2.5rem);
   line-height: 1.02;
   letter-spacing: -0.01em;
   margin: 0;
-  color: #f2ecdf;
-}
-.bind-title em {
-  font-style: italic;
-  color: #d08a4e;
-  font-weight: 400;
-}
-.bind-tag {
-  font-family: var(--serif);
-  font-style: italic;
-  color: #a7a192;
-  font-size: 0.98rem;
-  margin: 0.35rem 0 0;
-}
-.bind-by {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #6f6a5e;
-  margin: auto 0 0;
+  color: #faf6ec;
 }
 /* The wax stamp on the bound cover: at the top of the frame, above
    the wordmark — the same spot the seal sits on the finished book. */
@@ -815,40 +799,15 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   padding: 1.2rem 0.8rem;
   gap: 0.55rem;
 }
-.b3d-mark {
-  font-family: var(--serif);
-  font-style: italic;
-  color: #d08a4e;
-  font-size: 1.5rem;
-}
-.b3d-title {
+/* A renamed site's 3D cover: same cream name text as the flat cover. */
+.b3d-name {
   font-family: var(--serif);
   font-weight: 480;
   font-size: clamp(1.9rem, 8vw, 2.5rem);
   line-height: 1.02;
   letter-spacing: -0.01em;
   margin: 0;
-  color: #f2ecdf;
-}
-.b3d-title em {
-  font-style: italic;
-  color: #d08a4e;
-  font-weight: 400;
-}
-.b3d-tag {
-  font-family: var(--serif);
-  font-style: italic;
-  color: #a7a192;
-  font-size: 0.98rem;
-  margin: 0.35rem 0 0;
-}
-.b3d-by {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #6f6a5e;
-  margin: auto 0 0;
+  color: #faf6ec;
 }
 /* The seal on the 3D book's front, at the top above the wordmark —
    the same spot the stamp lands on the flat cover. */
@@ -921,7 +880,8 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
 .bind-flat-spine span {
   writing-mode: vertical-rl;
   font-family: var(--serif);
-  color: #d08a4e;
+  /* Same cream as the 3D spine, so cover and spine agree. */
+  color: #faf6ec;
   font-size: 1rem;
   letter-spacing: 0.08em;
   white-space: nowrap;
