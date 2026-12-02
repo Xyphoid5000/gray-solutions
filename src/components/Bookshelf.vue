@@ -686,7 +686,7 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
   font-family: var(--serif);
   font-size: 1rem;
   letter-spacing: 0.08em;
-  color: #d08a4e;
+  color: #faf6ec;
   white-space: nowrap;
 }
 .bs-plank {
