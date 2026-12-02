@@ -49,9 +49,21 @@ const emit = defineEmits<{
 <style scoped>
 .desk-candle {
   position: absolute;
-  /* Left lane of the desk, below the remote but clear of the First Draft. */
-  left: calc(38px - var(--desk-pl));
-  top: calc(var(--desk-h) * 0.8 - 78px);
+  /* Left lane of the desk, below the remote but clear of the First Draft.
+     Fixed geometry, NOT derived from --desk-h: that variable is defined
+     differently in the candle's two mount contexts — the Office slide
+     subtracts the nav (calc(100svh - var(--nav-h))) while the binding
+     desk uses full 100svh, and .binding-active flips the Office value
+     mid-transition — so the same `top` expression landed ~58px apart
+     between desk and binding, and jumped when binding started. Anchoring
+     to svh with the desk's nav offset baked in (0.8 * 72px = 58px)
+     puts the candle in the same spot in every context, in both themes.
+     --desk-pl agrees across contexts (120px / 70px mobile), so `left`
+     keeps using it, with a fallback if the var is ever absent.
+     z-index 850 keeps the wick and flame in front of the bookshelf
+     (in the binding the shelf clone sits behind the desk layer). */
+  left: calc(38px - var(--desk-pl, 120px));
+  top: calc(80svh - 136px);
   width: 44px;
   height: 66px;
   z-index: 850;
@@ -64,8 +76,8 @@ const emit = defineEmits<{
 }
 @media (max-width: 640px) {
   .desk-candle {
-    left: calc(24px - var(--desk-pl));
-    top: calc(var(--desk-h) * 0.76 - 66px);
+    left: calc(24px - var(--desk-pl, 70px));
+    top: calc(76svh - 121px);
     width: 36px;
     height: 54px;
   }

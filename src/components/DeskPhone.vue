@@ -783,10 +783,16 @@ onUnmounted(() => {
   z-index: 845;
   right: calc(28px - var(--desk-pr));
   top: calc(var(--desk-h) * 0.735);
-  width: 80px;
-  padding: 0;
-  border: 0;
-  background: none;
+  width: 88px;
+  padding: 6px;
+  border: 1px solid #5a1210;
+  border-radius: 18px;
+  /* Seal-red case around the near-black phone, so it reads on the
+     desk in both themes instead of vanishing into the wood. */
+  background: #7a1819;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
   cursor: pointer;
   transform: rotate(-10deg);
   opacity: 1;
@@ -871,8 +877,9 @@ html[data-blacklight='on'] .desk-phone-btn {
   aspect-ratio: 300 / 620;
   background: #101216;
   border-radius: 2.4rem;
-  border: 1px solid #2c313a;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  /* Seal-red case, same as the docked phone on the desk. */
+  border: 3px solid #7a1819;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px #5a1210;
   padding: 0.9rem;
   animation: phone-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1410,7 +1417,9 @@ button.set-row:active {
   .desk-phone-btn {
     right: calc(4px - var(--desk-pr));
     top: calc(var(--desk-h) * 0.72);
-    width: 60px;
+    width: 68px;
+    padding: 5px;
+    border-radius: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
