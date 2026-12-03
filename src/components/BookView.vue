@@ -776,9 +776,14 @@ function onTouchEnd(e: TouchEvent) {
       <slot name="desk-props" />
     </div>
 
-    <!-- Left lane: the read pile, a messy stack. Click to scatter / restack. -->
+    <!-- Left lane: the read pile, a messy stack. Click to scatter / restack.
+         While the scatter is open the stack itself hides (visibility
+         keeps its layout box, so the scatter cards still fly home to
+         the right spot) until a page is picked. -->
     <div
       class="read-pile"
+      :class="{ 'is-scattered': pileOpen }"
+      :aria-hidden="pileOpen || undefined"
       :role="pileOpen ? 'group' : 'button'"
       :tabindex="pileOpen ? -1 : 0"
       aria-label="Finished pages"
