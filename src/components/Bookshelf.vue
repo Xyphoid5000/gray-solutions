@@ -99,9 +99,28 @@ function toggleLayer(layer: SandwichLayer) {
 /** The currently selected (floating) book. Null when none. */
 const selectedBook = ref<ShelfBook | 'ours' | null>(null);
 
+/** The book under the pointer. Its shelf copy hides while hovered, so
+    the shelf never shows a double of a book that is out or lifting. */
+const hoveredBook = ref<ShelfBook | 'ours' | null>(null);
+
+/** Pulled / hovered matching compares the stable title, NOT the object:
+    a ref stores a reactive proxy of the book while the shelf lists hold
+    the raw objects, so `selectedBook === book` is always false. Titles
+    are unique across the shelf. 'ours' is matched as a string. */
+const selectedTitle = computed(() => {
+  const b = selectedBook.value;
+  return b && b !== 'ours' ? b.title : null;
+});
+const hoveredTitle = computed(() => {
+  const b = hoveredBook.value;
+  return b && b !== 'ours' ? b.title : null;
+});
+
 /** Toggle a book: show its 3D version in an overlay, or dismiss. */
 function toggleBook(book: ShelfBook) {
-  if (selectedBook.value === book) selectedBook.value = null;
+  // Title match, for the same proxy-vs-raw reason as selectedTitle:
+  // the stored value is a reactive proxy, never `===` the raw book.
+  if (selectedTitle.value === book.title) selectedBook.value = null;
   else selectedBook.value = book;
 }
 
@@ -122,6 +141,9 @@ watch(selectedBook, (b) => {
   // Arrow keys are a desktop affordance — touch devices don't get the hint.
   const isTouch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
   showRotateHint.value = !!b && !(b === 'ours' && sandwich.value) && !isTouch;
+  // Putting a book back clears any stale hover, so its shelf copy
+  // never stays hidden after the overlay closes.
+  if (!b) hoveredBook.value = null;
 });
 /** Leaving book view clears any pulled book — the shelf always lands clean. */
 watch(() => useOfficeStore().view, (v) => {
@@ -159,12 +181,14 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
               role="button"
               tabindex="0"
               class="bs-book"
-              :class="{ 'is-interactive': interactive }"
+              :class="{ 'is-interactive': interactive, 'is-pulled': selectedTitle === b.title, 'is-hovered': hoveredTitle === b.title }"
               :style="{ height: b.h + 'px', width: b.w + 'px', background: b.color }"
               :aria-label="b.title"
               @click="interactive && toggleBook(b)"
               @keydown.enter="interactive && toggleBook(b)"
               @keydown.space.prevent="interactive && toggleBook(b)"
+              @mouseenter="interactive && (hoveredBook = b)"
+              @mouseleave="hoveredBook = null"
             >
               <span class="bs-spine-label">{{ b.title }}</span>
             </div>
@@ -175,12 +199,14 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
             role="button"
             tabindex="0"
             class="bs-book"
-            :class="{ 'is-interactive': interactive }"
+            :class="{ 'is-interactive': interactive, 'is-pulled': selectedTitle === b.title, 'is-hovered': hoveredTitle === b.title }"
             :style="{ height: b.h + 'px', width: b.w + 'px', background: b.color }"
             :aria-label="b.title"
             @click="interactive && toggleBook(b)"
             @keydown.enter="interactive && toggleBook(b)"
             @keydown.space.prevent="interactive && toggleBook(b)"
+            @mouseenter="interactive && (hoveredBook = b)"
+            @mouseleave="hoveredBook = null"
           >
             <span class="bs-spine-label">{{ b.title }}</span>
           </div>
@@ -189,13 +215,15 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
               role="button"
               tabindex="0"
               class="bs-book bs-ours"
-              :class="{ 'is-interactive': interactive }"
+              :class="{ 'is-interactive': interactive, 'is-pulled': selectedBook === 'ours', 'is-hovered': hoveredBook === 'ours' }"
               :style="{ height: '230px', width: '52px' }"
               :aria-label="`${siteName} — open the book`"
               data-bind-slot
               @click="interactive && toggleOurs()"
               @keydown.enter="interactive && toggleOurs()"
               @keydown.space.prevent="interactive && toggleOurs()"
+              @mouseenter="interactive && (hoveredBook = 'ours')"
+              @mouseleave="hoveredBook = null"
             >
               <span class="bs-spine-label">{{ siteName }}</span>
             </div>
@@ -209,12 +237,14 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
             role="button"
             tabindex="0"
             class="bs-book"
-            :class="{ 'is-interactive': interactive }"
+            :class="{ 'is-interactive': interactive, 'is-pulled': selectedTitle === b.title, 'is-hovered': hoveredTitle === b.title }"
             :style="{ height: b.h + 'px', width: b.w + 'px', background: b.color }"
             :aria-label="b.title"
             @click="interactive && toggleBook(b)"
             @keydown.enter="interactive && toggleBook(b)"
             @keydown.space.prevent="interactive && toggleBook(b)"
+            @mouseenter="interactive && (hoveredBook = b)"
+            @mouseleave="hoveredBook = null"
           >
             <span class="bs-spine-label">{{ b.title }}</span>
           </div>
@@ -225,12 +255,14 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
               role="button"
               tabindex="0"
               class="bs-book"
-              :class="{ 'is-interactive': interactive }"
+              :class="{ 'is-interactive': interactive, 'is-pulled': selectedTitle === b.title, 'is-hovered': hoveredTitle === b.title }"
               :style="{ height: b.h + 'px', width: b.w + 'px', background: b.color }"
               :aria-label="b.title"
               @click="interactive && toggleBook(b)"
               @keydown.enter="interactive && toggleBook(b)"
               @keydown.space.prevent="interactive && toggleBook(b)"
+              @mouseenter="interactive && (hoveredBook = b)"
+              @mouseleave="hoveredBook = null"
             >
               <span class="bs-spine-label">{{ b.title }}</span>
             </div>
@@ -243,10 +275,12 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
             :key="layer.title"
             type="button"
             class="sw-layer"
-            :class="{ 'is-interactive': interactive }"
+            :class="{ 'is-interactive': interactive, 'is-pulled': layer.book === 'ours' ? selectedBook === 'ours' : selectedTitle === layer.title, 'is-hovered': layer.book === 'ours' ? hoveredBook === 'ours' : hoveredTitle === layer.title }"
             :style="{ background: layer.color }"
             :aria-label="`${layer.title} — ${layer.topping}`"
             @click="interactive && toggleLayer(layer)"
+            @mouseenter="interactive && (hoveredBook = layer.book)"
+            @mouseleave="hoveredBook = null"
           >
             <span class="sw-topping">{{ layer.topping }}</span>
             <span class="sw-title">{{ layer.title }}</span>
@@ -409,10 +443,14 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
   margin: 0;
 }
 /* The bookcase. Sized directly — no transform scale, which would flatten
-   the 3D book pull-out and overflow small screens. */
+   the 3D book pull-out and overflow small screens. Scaled ~10% down
+   with zoom instead: zoom scales layout (the mobile rule below already
+   relies on it), the pulled-book overlay lives outside .bs-case so the
+   3D pull-out is untouched, and the spines stay legible. */
 .bs-case {
   position: relative;
   width: min(540px, 94vw);
+  zoom: 0.9;
   border-left: 14px solid transparent;
   border-right: 14px solid transparent;
   border-image: linear-gradient(to bottom, #4a2e18, #2b1a0e) 1;
@@ -455,7 +493,7 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
 .bs-book.is-interactive {
   cursor: pointer;
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
 }
 .bs-book.is-interactive:hover {
   filter: brightness(1.12);
@@ -505,6 +543,7 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
   font-size: 0.72rem;
   cursor: default;
   box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.25);
+  transition: opacity 0.3s ease;
 }
 .sw-layer.is-interactive {
   cursor: pointer;
@@ -569,13 +608,31 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
   font-family: var(--serif);
   font-size: 0.68rem;
   letter-spacing: 0.12em;
-  color: rgba(232, 205, 150, 0.92);
+  /* One cream for every spine — the same #faf6ec as the pulled book's
+     spine label, the binding spine, and the cover wordmark. */
+  color: #faf6ec;
   border-radius: 3px 3px 0 0;
   padding: 16px 0;
   white-space: nowrap;
   box-shadow:
     inset -4px 0 7px rgba(0, 0, 0, 0.4),
     inset 2px 0 3px rgba(255, 235, 200, 0.06);
+  transition: opacity 0.3s ease;
+}
+/* A pulled-out or hovered book leaves its shelf slot empty — the shelf
+   never shows a double of the book that is floating. The slot keeps
+   its space (opacity, not display), so the row doesn't close up. */
+.bs-book.is-pulled,
+.bs-book.is-hovered,
+.sw-layer.is-pulled,
+.sw-layer.is-hovered {
+  opacity: 0;
+}
+/* The GWS slot's label is ember, not cream, and its bound-state rule
+   outranks the plain hide above — restate it here. */
+.bookshelf-hero.is-bound .bs-ours.is-pulled,
+.bookshelf-hero.is-bound .bs-ours.is-hovered {
+  opacity: 0;
 }
 .bs-book .bs-spine-label {
   overflow: hidden;
@@ -629,7 +686,7 @@ onUnmounted(() => window.removeEventListener('keydown', onShelfKey));
   font-family: var(--serif);
   font-size: 1rem;
   letter-spacing: 0.08em;
-  color: #d08a4e;
+  color: #faf6ec;
   white-space: nowrap;
 }
 .bs-plank {
@@ -759,7 +816,9 @@ html[data-theme='light'] .bs-reopen {
 }
 @media (max-width: 640px) {
   .bs-case {
-    zoom: 0.78;
+    /* 0.78 × 0.9: the same ~10% scale-down as desktop, on top of the
+       mobile fit. */
+    zoom: 0.7;
   }
   .bs-ms-stack {
     width: 158px;

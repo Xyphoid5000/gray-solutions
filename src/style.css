@@ -1228,6 +1228,14 @@ html[data-theme='dark'] .laptop-photo {
   pointer-events: auto;
   cursor: pointer;
 }
+/* While the scatter is open, the stack hides until a page is picked.
+   visibility (not display) keeps the pile's box in layout, so the
+   scatter cards' fly-home animation still targets the right spot. */
+.read-pile.is-scattered {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 .read-pile .pile-page {
   position: absolute;
   inset: 0;
@@ -3367,6 +3375,30 @@ html[data-theme='dark'] .page-tab {
 :focus-visible {
   outline: 2px solid var(--ember, #d08a4e);
   outline-offset: 2px;
+}
+
+/* Book controls only: the amber ring reads as a glitch on the paper,
+   so the pile, the page tabs / tap zones, and the scatter cards get a
+   faint background tint instead — keyboard focus stays visible, with
+   no amber outline. The global rule above is untouched. */
+.manuscript-desk .read-pile:focus-visible {
+  outline: none;
+  background: rgba(208, 138, 78, 0.14);
+  border-radius: 4px;
+}
+.manuscript-desk .pile-page:focus-visible,
+.manuscript-desk .pile-scatter-card:focus-visible,
+.manuscript-desk .page-tab:focus-visible,
+.manuscript-desk .page-tap:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 999px rgba(208, 138, 78, 0.16);
+}
+/* The desk surface itself is the arrow-key focus target: same treatment
+   — no amber outline, a faint inset edge instead, so keyboard users
+   still see where focus is while turning pages. */
+.manuscript-desk:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(208, 138, 78, 0.3);
 }
 
 /* WCAG 2.4.1: skip link, visible on focus. */
