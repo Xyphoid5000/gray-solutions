@@ -471,11 +471,7 @@ defineExpose({ start });
           <img class="bind-cover-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
         </template>
         <template v-else>
-          <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
-          <span class="bind-mark">{{ settings.logoMark }}</span>
-          <p class="bind-title">{{ settings.siteName }}<em>.</em></p>
-          <p class="bind-tag"><em>Websites that tell stories.</em></p>
-          <p class="bind-by">Chris Gray</p>
+          <p class="bind-title bind-title--renamed">{{ settings.siteName }}<em>.</em></p>
         </template>
       </div>
     </div>
@@ -487,16 +483,14 @@ defineExpose({ start });
       <div class="b3d-face b3d-front">
         <div class="b3d-frame">
           <!-- The seal, stamped on the flat cover a beat earlier — it
-               rides along when the book goes 3D. -->
-          <img class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
+               rides along when the book goes 3D. A renamed book has
+               no seal to ride along. -->
+          <img v-if="isDefaultName" class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
           <template v-if="isDefaultName">
             <img class="b3d-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
           </template>
           <template v-else>
-            <span class="b3d-mark">{{ settings.logoMark }}</span>
-            <p class="b3d-title">{{ settings.siteName }}<em>.</em></p>
-            <p class="b3d-tag"><em>Websites that tell stories.</em></p>
-            <p class="b3d-by">Chris Gray</p>
+            <p class="b3d-title b3d-title--renamed">{{ settings.siteName }}<em>.</em></p>
           </template>
         </div>
       </div>
@@ -755,6 +749,10 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   color: #d08a4e;
   font-weight: 400;
 }
+/* Renamed cover: wordmark-only in cream, no amber anywhere. */
+.bind-title--renamed em {
+  color: #f2ecdf;
+}
 .bind-tag {
   font-family: var(--serif);
   font-style: italic;
@@ -834,6 +832,10 @@ html[data-theme='dark'] .bind-stack :deep(.pile-page) {
   font-style: italic;
   color: #d08a4e;
   font-weight: 400;
+}
+/* Renamed cover: wordmark-only in cream, no amber anywhere. */
+.b3d-title--renamed em {
+  color: #f2ecdf;
 }
 .b3d-tag {
   font-family: var(--serif);
