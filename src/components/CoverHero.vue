@@ -621,10 +621,13 @@ onUnmounted(() => {
         <div class="b-face b-pages"></div>
         <div class="b-face b-front">
           <div class="b-cover-frame">
-            <span class="b-mark">{{ settings.logoMark }}</span>
-            <p class="b-title">{{ settings.siteName }}<em>.</em></p>
-            <p class="b-tag"><em>Websites that tell stories.</em></p>
-            <p class="b-by">Chris Gray</p>
+            <template v-if="isDefaultName">
+              <span class="b-mark">{{ settings.logoMark }}</span>
+              <p class="b-title">{{ settings.siteName }}<em>.</em></p>
+              <p class="b-tag"><em>Websites that tell stories.</em></p>
+              <p class="b-by">Chris Gray</p>
+            </template>
+            <p v-else class="b-title b-title--renamed">{{ settings.siteName }}<em>.</em></p>
           </div>
         </div>
       </div>

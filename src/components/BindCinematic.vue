@@ -472,8 +472,7 @@ defineExpose({ start });
           <img class="bind-cover-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
         </template>
         <template v-else>
-          <WaxStamp :play="stampPlay" :size="64" class="bind-cover-stamp" />
-          <p class="bind-name">{{ settings.siteName }}</p>
+          <p class="bind-name">{{ settings.siteName }}<em>.</em></p>
         </template>
       </div>
     </div>
@@ -485,13 +484,14 @@ defineExpose({ start });
       <div class="b3d-face b3d-front">
         <div class="b3d-frame">
           <!-- The seal, stamped on the flat cover a beat earlier — it
-               rides along when the book goes 3D. -->
-          <img class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
+               rides along when the book goes 3D. A renamed book has
+               no seal to ride along. -->
+          <img v-if="isDefaultName" class="b3d-seal" src="/img/gws-seal.png" alt="" aria-hidden="true" />
           <template v-if="isDefaultName">
             <img class="b3d-wordmark" src="/img/gws-wordmark-cream.png" alt="Gray Web Solutions" />
           </template>
           <template v-else>
-            <p class="b3d-name">{{ settings.siteName }}</p>
+            <p class="b3d-name">{{ settings.siteName }}<em>.</em></p>
           </template>
         </div>
       </div>

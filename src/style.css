@@ -1818,6 +1818,10 @@ html[data-theme='dark'] .read-pile .pile-page .pile-tab-mark {
   color: var(--ember);
   font-weight: 400;
 }
+/* Renamed cover: wordmark-only in cream, no amber anywhere. */
+.b-title--renamed em {
+  color: #f2ecdf;
+}
 .b-tag {
   font-family: var(--serif);
   font-style: italic;
